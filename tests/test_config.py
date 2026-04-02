@@ -39,7 +39,7 @@ def test_missing_required_key(monkeypatch):
     # Prevent dotenv from loading .env file which may contain the key
     monkeypatch.setattr("claude_agent.config.load_dotenv", lambda: None)
 
-    with pytest.raises(KeyError, match="EXA_API_KEY"):
+    with pytest.raises(KeyError, match="ANTHROPIC_API_KEY"):
         load_config()
 
 
