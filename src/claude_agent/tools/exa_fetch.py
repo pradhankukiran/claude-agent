@@ -7,7 +7,8 @@ from typing import Any
 
 from claude_agent_sdk import tool
 
-from ._clients import get_exa
+from ._clients import get_cached, get_exa, set_cached
+from ._retry import api_retry
 
 _SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -57,14 +58,22 @@ def _format_contents(response) -> str:
 )
 async def exa_fetch(params: dict[str, Any]) -> dict[str, Any]:
     try:
+        urls = params["urls"]
+        cache_key = ",".join(sorted(urls))
+        cached = get_cached(cache_key)
+        if cached:
+            return {"content": [{"type": "text", "text": cached}]}
+
         exa = get_exa()
         max_chars = params.get("max_characters", 5000)
-        response = await asyncio.to_thread(
-            exa.get_contents,
-            params["urls"],
-            text={"max_characters": max_chars},
-        )
+
+        @api_retry
+        def _fetch():
+            return exa.get_contents(urls, text={"max_characters": max_chars})
+
+        response = await asyncio.to_thread(_fetch)
         text = _format_contents(response)
+        set_cached(cache_key, text)
         return {"content": [{"type": "text", "text": text}]}
 
     except Exception as exc:

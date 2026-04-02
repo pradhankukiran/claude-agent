@@ -7,7 +7,8 @@ from typing import Any
 
 from claude_agent_sdk import tool
 
-from ._clients import get_firecrawl
+from ._clients import get_cached, get_firecrawl, set_cached
+from ._retry import api_retry
 
 _MAX_OUTPUT = 15_000
 
@@ -35,14 +36,24 @@ _SCHEMA: dict[str, Any] = {
 )
 async def firecrawl_fetch(params: dict[str, Any]) -> dict[str, Any]:
     try:
+        url = params["url"]
+        cached = get_cached(url)
+        if cached:
+            return {"content": [{"type": "text", "text": cached}]}
+
         fc = get_firecrawl()
-        result = await asyncio.to_thread(
-            fc.scrape_url, params["url"], formats=["markdown"]
-        )
+
+        @api_retry
+        def _scrape():
+            return fc.scrape_url(url, formats=["markdown"])
+
+        result = await asyncio.to_thread(_scrape)
         md = result.get("markdown", "") or ""
         if len(md) > _MAX_OUTPUT:
             md = md[:_MAX_OUTPUT] + "\n\n[... truncated]"
-        return {"content": [{"type": "text", "text": md or "(no content)"}]}
+        text = md or "(no content)"
+        set_cached(url, text)
+        return {"content": [{"type": "text", "text": text}]}
 
     except Exception as exc:
         return {
