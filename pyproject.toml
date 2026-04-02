@@ -1,0 +1,43 @@
+[project]
+name = "claude-agent"
+version = "0.1.0"
+description = "General-purpose Claude agent with Exa web tools"
+requires-python = ">=3.12"
+dependencies = [
+    "claude-agent-sdk>=0.1.48",
+    "datasets>=4.7.0",
+    "exa-py>=1.0",
+    "faster-whisper>=1.2.1",
+    "firecrawl-py>=2.0",
+    "httpx>=0.28",
+    "pandas>=2.0",
+    "pdfplumber>=0.11",
+    "pillow>=12.0",
+    "python-docx>=1.2.0",
+    "python-dotenv>=1.0",
+    "python-pptx>=1.0.2",
+    "rich>=13.7",
+    "sympy>=1.14",
+    "tenacity>=9.0",
+]
+
+[project.scripts]
+agent = "claude_agent.main:main"
+gaia-eval = "eval.gaia:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/claude_agent", "eval"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+]
