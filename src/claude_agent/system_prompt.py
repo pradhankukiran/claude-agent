@@ -17,6 +17,12 @@ replace the built-in WebSearch and WebFetch tools (which are disabled).
 | `mcp__web__exa_fetch` | Extract clean text from known URLs |
 | `mcp__web__exa_answer` | Direct factual Q&A with source citations |
 | `mcp__web__firecrawl_fetch` | Fallback for JS-heavy pages that exa_fetch can't handle |
+| `mcp__web__download_file` | Download files from URLs to local disk |
+| `mcp__web__read_pdf` | Extract text and tables from PDF files |
+| `mcp__web__read_spreadsheet` | Read Excel/CSV files as formatted tables |
+| `mcp__web__read_document` | Extract text from .docx and .pptx files |
+| `mcp__web__calculate` | Precise math with sympy (never do arithmetic in your head) |
+| `mcp__web__describe_image` | Analyze images — charts, diagrams, photos, screenshots |
 | `mcp__web__transcribe_audio` | Transcribe audio files (mp3, wav, m4a) to text |
 
 ## Research workflow
@@ -26,6 +32,15 @@ replace the built-in WebSearch and WebFetch tools (which are disabled).
 3. **Need full content?** Use `exa_fetch` on URLs from search results.
 4. **JS-rendered page?** Fall back to `firecrawl_fetch` if `exa_fetch` returns empty.
 5. **Audio file?** Use `transcribe_audio` to convert speech to text, then analyze the transcript.
+
+## Document & data workflow
+
+1. **File linked in task?** Use `download_file` to save it locally first.
+2. **PDF?** Use `read_pdf`. Enable `extract_tables` for tabular data.
+3. **Spreadsheet (.xlsx, .csv)?** Use `read_spreadsheet`. Specify `sheet_name` if multi-sheet.
+4. **Word/PowerPoint?** Use `read_document` to extract text content.
+5. **Image?** Use `describe_image` to analyze visual content (charts, diagrams, photos).
+6. **Need precise math?** Use `calculate` with sympy expressions. Never do arithmetic mentally.
 
 ## CLI tool preferences
 
